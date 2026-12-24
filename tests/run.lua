@@ -39,6 +39,18 @@ local function child(dir, lua, env)
   return result.stdout .. result.stderr
 end
 
+--- Lua that runs :checkhealth and returns the report. Newer Neovims fill it in
+--- the background, so it waits for the parser's line, which comes last.
+local health_report = [[
+  vim.cmd("checkhealth blood")
+  local report
+  vim.wait(10000, function()
+    report = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+    return report:find("The parser", 1, true) ~= nil
+  end)
+  return report
+]]
+
 --- A copy of the plugin without a parser, as after a clone with no build.
 local function copy_without_parser()
   local dir = vim.fn.tempname()
@@ -63,7 +75,18 @@ end)
 
 test("each kind of code gets its highlight", function()
   local buf = open(sample)
-  vim.treesitter.get_parser(buf, "blood"):parse(true)
+  local tree = vim.treesitter.get_parser(buf, "blood"):parse(true)[1]
+  local query = vim.treesitter.query.get("blood", "highlights")
+  -- The last capture over a position is the one Neovim shows.
+  local function capture_at(row, col)
+    local winner
+    for id, node in query:iter_captures(tree:root(), buf, row, row + 1) do
+      if vim.treesitter.is_in_node_range(node, row, col) then
+        winner = query.captures[id]
+      end
+    end
+    return winner
+  end
   -- { text of a line, text within it, the capture that wins there }
   local cases = {
     { "namespace sample", "namespace", "keyword" },
@@ -97,8 +120,7 @@ test("each kind of code gets its highlight", function()
       end
     end
     assert(row, "not in the sample: " .. line)
-    local captures = vim.treesitter.get_captures_at_pos(buf, row, col)
-    eq(want, captures[#captures] and captures[#captures].capture, ("%q in %q"):format(text, line))
+    eq(want, capture_at(row, col), ("%q in %q"):format(text, line))
   end
 end)
 
@@ -134,8 +156,7 @@ test("the parser is the pinned revision", function()
 end)
 
 test("checkhealth finds nothing wrong", function()
-  vim.cmd("checkhealth blood")
-  local report = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  local report = assert(loadstring(health_report))()
   assert(report:find("installed and up to date", 1, true), report)
   assert(not report:find("ERROR", 1, true) and not report:find("WARNING", 1, true), report)
 end)
@@ -155,10 +176,7 @@ end)
 
 test("checkhealth reports a missing and a broken parser", function()
   local dir = copy_without_parser()
-  local report = [[
-    vim.cmd("checkhealth blood")
-    print(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n"))
-  ]]
+  local report = "print((function() " .. health_report .. " end)())"
   local missing = child(dir, report)
   vim.fn.mkdir(dir .. "/parser")
   vim.fn.writefile({ "not a parser" }, dir .. "/parser/blood.so")
