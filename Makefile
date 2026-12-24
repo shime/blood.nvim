@@ -1,6 +1,9 @@
 NVIM ?= nvim
 
-.PHONY: test build
+.PHONY: lint test build
+
+lint:
+	mise exec -- selene .
 
 test: parser/blood.so
 	$(NVIM) --clean --headless -n --cmd "set runtimepath^=." -c "luafile tests/run.lua"

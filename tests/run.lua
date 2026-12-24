@@ -211,11 +211,11 @@ end)
 local failed = 0
 for _, t in ipairs(tests) do
   local ok, err = xpcall(t.fn, debug.traceback)
-  io.stdout:write((ok and "ok    " or "FAIL  ") .. t.name .. "\n")
+  io.write((ok and "ok    " or "FAIL  ") .. t.name .. "\n")
   if not ok then
     failed = failed + 1
-    io.stdout:write(err .. "\n")
+    io.write(err .. "\n")
   end
 end
-io.stdout:write(("%d passed, %d failed\n"):format(#tests - failed, failed))
+io.write(("%d passed, %d failed\n"):format(#tests - failed, failed))
 vim.cmd(failed == 0 and "qall!" or "cquit 1")

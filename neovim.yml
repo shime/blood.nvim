@@ -1,0 +1,7 @@
+# What Neovim adds to Lua, for selene.
+---
+base: lua51
+name: neovim
+globals:
+  vim:
+    any: true

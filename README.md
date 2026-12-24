@@ -30,8 +30,12 @@ Run `:checkhealth blood`. It checks Neovim, the build tools and the parser.
 ## Development
 
 ```sh
+make lint
 make test
 ```
+
+`make lint` runs [selene](https://github.com/Kampfkarren/selene), at the version
+in `mise.toml`, so it needs [mise](https://mise.jdx.dev).
 
 The tests drive a real Neovim. They build the parser first, so they need a
 network connection.
