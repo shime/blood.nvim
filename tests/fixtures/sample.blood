@@ -1,0 +1,37 @@
+namespace sample
+
+/// A point on the grid.
+@derive(Copy, Eq)
+pub struct Point {
+    x: i64
+    y: i64 = 0
+}
+
+// Two shapes are enough.
+pub enum Shape {
+    Dot
+    Line { a: Point, b: Point }
+}
+
+const LIMIT: u64 = 100
+
+pub fn area(s: Shape) -> i64 {
+    match s {
+        .Line { a, b } => (b.x - a.x) * (b.y - a.y)
+        .Dot => 0
+    }
+}
+
+fn label(name: str, ready: bool) -> str {
+    if ready { "hi $name\n" } else { "wait ${name.len()}" }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(label("Ada", true))?
+}
+
+test "area of a line" {
+    let p = Point { x: 1, y: 2 }
+    assert area(Shape.Line { a: p, b: Point { x: 5, y: 6 } }) == 16
+    assert LIMIT > 1
+}

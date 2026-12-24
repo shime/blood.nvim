@@ -1,0 +1,23 @@
+*blood.txt*  Syntax highlighting for the Blood programming language
+
+Requires Neovim 0.11 or newer, git and a C compiler.
+
+==============================================================================
+USAGE                                                             *blood.nvim*
+
+Files ending in `.blood` get the filetype `blood`, tree-sitter highlighting
+and `//` comments for |gcc| and |gc|. There is nothing to configure.
+
+==============================================================================
+COMMANDS                                                         *:BloodBuild*
+
+:BloodBuild     Download the Blood grammar and compile it. lazy.nvim does this
+                when it installs or updates the plugin. Restart Neovim after.
+                Uses the compiler in $CC, or `cc`.
+
+==============================================================================
+TROUBLESHOOTING                                                 *blood-health*
+
+Run `:checkhealth blood`.
+
+ vim:tw=78:ts=8:ft=help:norl:
